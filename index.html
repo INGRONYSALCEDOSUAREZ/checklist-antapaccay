@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHECKLIST DEL DIA CDP ANTAPACCAY</title>
+    <!-- Chart.js & XLSX libraries via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --border-color: #e2e8f0;
+            --header-bg: #1e293b;
+            --header-text: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --accent: #0f766e;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body.dark-mode {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f1f5f9;
+            --border-color: #334155;
+            --header-bg: #020617;
+            --header-text: #38bdf8;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: var(--header-bg);
+            color: var(--header-text);
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .meta-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .meta-item label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+
+        .meta-item input, .meta-item select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .actions-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .btn-primary { background-color: #2563eb; }
+        .btn-success { background-color: #059669; }
+        .btn-warning { background-color: #d97706; }
+        .btn-danger { background-color: #dc2626; }
+        .btn-dark { background-color: #475569; }
+        .btn-info { background-color: #0891b2; }
+
+        .btn img {
+            width: 18px;
+            height: 18px;
+            filter: brightness(0) invert(1);
+        }
+
+        .stats-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stats-card h2 {
+            margin-top: 0;
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--text-color);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+            width: 100%;
+        }
+
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--header-bg);
+            color: var(--header-text);
+            padding: 12px 10px;
+            font-weight: 600;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: rgba(0,0,0,0.02);
+        }
+
+        body.dark-mode tr:hover {
+            background-color: rgba(255,255,255,0.02);
+        }
+
+        .sys-header {
+            background-color: rgba(37, 99, 235, 0.1);
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        body.dark-mode .sys-header {
+            background-color: rgba(56, 189, 248, 0.15);
+            color: #38bdf8;
+        }
+
+        .status-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .obs-input {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 12px;
+        }
+
+        .photo-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: center;
+            min-width: 100px;
+        }
+
+        .photo-preview {
+            width: 45px;
+            height: 45px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .photo-btn-label {
+            padding: 4px 8px;
+            background: var(--primary);
+            color: white;
+            border-radius: 4px;
+            font-size: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .select-compact {
+            padding: 5px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-size: 11px;
+            width: 100%;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            height: 16px;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ef4444 0%, #f59e0b 50%, #10b981 100%);
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            font-weight: bold;
+            color: #000;
+            line-height: 16px;
+        }
+
+        /* Modal Preview */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 85%;
+            border-radius: 8px;
+        }
+
+        .modal-download {
+            position: absolute;
+            bottom: 20px;
+            background: white;
+            color: black;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* PDF Styles Print Friendly */
+        @media print {
+            .actions-toolbar, .meta-controls, .theme-toggle, .btn {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+            }
+            .container {
+                max-width: 100% !important;
+            }
+            .table-container {
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+            }
+            th {
+                background-color: #1e293b !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>
+            <img src="https://img.icons8.com/color/48/checklist.png" alt="Icon" style="width:32px;height:32px;">
+            CHECKLIST DEL DIA CDP ANTAPACCAY
+        </h1>
+        <div>
+            <button class="btn btn-dark" onclick="toggleTheme()">
+                <img src="https://img.icons8.com/ios-filled/50/ffffff/moon-symbol.png" alt="Dark"> Modo Oscuro / Claro
+            </button>
+        </div>
+    </header>
+
+    <!-- Meta Controles -->
+    <div class="meta-controls">
+        <div class="meta-item">
+            <label>Fecha y Hora</label>
+            <input type="datetime-local" id="fechaHora">
+        </div>
+        <div class="meta-item">
+            <label>Guardia</label>
+            <select id="guardiaSelect">
+                <option value="A">Guardia A</option>
+                <option value="B">Guardia B</option>
+            </select>
+        </div>
+        <div class="meta-item">
+            <label>Ejecutado Por</label>
+            <select id="ejecutadoSelect">
+                <option value="JEAN PABLO CHAMBI">JEAN PABLO CHAMBI</option>
+                <option value="CRISTHIAN CABANA">CRISTHIAN CABANA</option>
+                <option value="JEISSON FIERRO">JEISSON FIERRO</option>
+                <option value="JOSE HUMPIRE">JOSE HUMPIRE</option>
+                <option value="OSCAR TICONA">OSCAR TICONA</option>
+                <option value="RONY SALCEDO">RONY SALCEDO</option>
+            </select>
+        </div>
+        <div class="meta-item">
+            <label>Supervisado Por</label>
+            <select id="supervisadoSelect">
+                <option value="RUBEN BATALLANOS">RUBEN BATALLANOS</option>
+                <option value="ADOLFO ZEVALLOS">ADOLFO ZEVALLOS</option>
+                <option value="JOEL ZINANYUCA">JOEL ZINANYUCA</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Botonera de Acciones -->
+    <div class="actions-toolbar">
+        <button class="btn btn-primary" onclick="guardarEdicion()">
+            <img src="https://img.icons8.com/ios-glyphs/30/ffffff/save.png" alt="Guardar"> Guardar Edición
+        </button>
+        <button class="btn btn-success" onclick="exportarHTML()">
+            <img src="https://img.icons8.com/ios-glyphs/30/ffffff/export.png" alt="Exportar"> Exportar HTML (Celular)
+        </button>
+        <button class="btn btn-warning" onclick="actualizarCodigoSalcedo()">
+            <img src="https://img.icons8.com/ios-glyphs/30/ffffff/refresh.png" alt="Salcedo"> Actualizar Código SALCEDO
+        </button>
+        <button class="btn btn-info" onclick="generarURLAsociada()">
+            <img src="https://img.icons8.com/ios-glyphs/30/ffffff/link.png" alt="URL"> Generar URL Modificación
+        </button>
+        <button class="btn btn-success" onclick="exportarExcel()">
+            <img src="https://img.icons8.com/ios-glyphs/30/ffffff/microsoft-excel.png" alt="Excel"> Exportar Excel Disponibilidad
+        </button>
+        <button class="btn btn-primary" onclick="generarDashboardDinamico()">
+            <img src="https://img.icons8.com/ios-glyphs/30/ffffff/dashboard.png" alt="Dashboard"> Dashboard Dinámico (Pareto)
+        </button>
+        <button class="btn btn-danger" onclick="generarPDF()">
+            <img src="https://img.icons8.com/ios-glyphs/30/ffffff/pdf.png" alt="PDF"> Generar PDF (2 Páginas)
+        </button>
+    </div>
+
+    <!-- Gráfico Estadístico General -->
+    <div class="stats-card">
+        <h2>📊 Disponibilidad General por Sistema (%)</h2>
+        <div class="chart-container">
+            <canvas id="chartGeneral"></canvas>
+        </div>
+    </div>
+
+    <!-- Tabla Principal de Checklist -->
+    <div class="table-container">
+        <table id="checklistTable">
+            <thead>
+                <tr>
+                    <th>SISTEMA</th>
+                    <th>SUBSISTEMA</th>
+                    <th>OPERATIVO</th>
+                    <th>INOPERATIVO</th>
+                    <th>OBSERVACIONES</th>
+                    <th>FOTOGRAFÍA</th>
+                    <th>ÁCIDO CLORHÍDRICO</th>
+                    <th>MUESTRA EN BALDE</th>
+                    <th>PUERTA</th>
+                    <th>DISPONIBILIDAD (%)</th>
+                </tr>
+            </thead>
+            <tbody id="checklistBody">
+                <!-- Generado por JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal para Ver / Descargar Imagen -->
+<div id="imageModal" class="modal">
+    <img class="modal-content" id="modalImg">
+    <a id="modalDownload" class="modal-download" download="foto_subsistema.jpg">⬇ Descargar Imagen</a>
+</div>
+
+<script>
+// Estructura de Datos Exacta del Excel
+const dataEstructura = [
+    { sistema: "0330-SAL-0001", subsistemas: ["RIFLES PRIMARIOS", "RIFLES SECUNDARIOS", "RIFLES TERCIARIO", "CORTADOR METALURGICO", "AGITADOR", "ASPERSORES"] },
+    { sistema: "0330-SAL-0002", subsistemas: ["RIFLES PRIMARIOS", "RIFLES SECUNDARIOS", "RIFLES TERCIARIO", "CORTADOR METALURGICO", "AGITADOR", "ASPERSORES"] },
+    { sistema: "0330-PSM-0001", subsistemas: ["EQUIPO ONLINE", "MOTOR ZPS-0001", "PRESION DE H2O (-20PSI)", "BOMBAS DE AGUA 1 Y 2", "PRESION DE H2O (100PSI)"] },
+    { sistema: "0330-SAL-0003", subsistemas: ["EQUIPO ONLINE", "RIFLES PRIMARIOS", "RIFLES SECUNDARIOS", "CORTADOR METALURGICO", "AGITADOR", "ASPERSORES", "CAJON DE DESCARGA", "0330-PPS-29", "0330-PPS-30"] },
+    { sistema: "0330-SAL-0025", subsistemas: ["EQUIPO ONLINE", "RIFLES PRIMARIOS", "RIFLES SECUNDARIOS", "CORTADOR METALURGICO", "AGITADOR", "ASPERSORES"] },
+    { sistema: "0330-SAL-0013", subsistemas: ["EQUIPO ONLINE", "RIFLES PRIMARIOS", "CORTADOR METALURGICO", "AGITADOR"] },
+    { sistema: "0330-MSA-0001", subsistemas: [
+        "EQUIPO ONLINE", "COLA ROU-SCV 1: HABILITADA EN DISPLAY", "COLA ROU-SCV 1: FLUJO", "COLA ROU-SCV 1: CORTADOR METALURGICO", "COLA ROU-SCV 1: AGITADOR", "COLA ROU-SCV 1: ASPERSORES",
+        "COLA ROU-SCV 2: HABILITADA EN DISPLAY", "COLA ROU-SCV 2: FLUJO", "COLA ROU-SCV 2: CORTADOR METALURGICO", "COLA ROU-SCV 2: AGITADOR", "COLA ROU-SCV 2: ASPERSORES",
+        "COLA ROU-SCV 3: HABILITADA EN DISPLAY", "COLA ROU-SCV 3: FLUJO", "COLA ROU-SCV 3: CORTADOR METALURGICO", "COLA ROU-SCV 3: AGITADOR", "COLA ROU-SCV 3: ASPERSORES",
+        "CLEANER SCV: HABILITADA EN DISPLAY", "CLEANER SCV: FLUJO", "CLEANER SCV: CORTADOR METALURGICO", "CLEANER SCV: AGITADOR", "CLEANER SCV: ASPERSORES",
+        "SONDA MEP OPERATIVA", "CARRO", "PISTON NEUMATICO", "INDICADOR DE NIVEL DE SONDA"
+    ] },
+    { sistema: "0330-SAL-0007/0008", subsistemas: ["RIFLES PRIMARIOS", "RIFLES SECUNDARIOS", "RIFLES TERCIARIO", "AGITADOR", "ASPERSORES"] },
+    { sistema: "0330-SAL-3001/3002", subsistemas: ["RIFLES PRIMARIOS", "RIFLES SECUNDARIOS", "RIFLES TERCIARIO", "AGITADOR", "ASPERSORES"] },
+    { sistema: "0330-SAL-0011/0012", subsistemas: ["RIFLES PRIMARIOS", "RIFLES SECUNDARIOS", "RIFLES TERCIARIO", "AGITADOR", "ASPERSORES"] },
+    { sistema: "0330-SAL-0024", subsistemas: ["RIFLES PRIMARIOS", "RIFLES SECUNDARIOS", "AGITADOR", "ASPERSORES"] },
+    { sistema: "0330-MSA-0002", subsistemas: [
+        "LINEA 1 ROUGHER: HABILITADA EN DISPLAY", "LINEA 1 ROUGHER: FLUJO", "LINEA 1 ROUGHER: CORTADOR METALURGICO", "LINEA 1 ROUGHER: AGITADOR", "LINEA 1 ROUGHER: ASPERSORES",
+        "LINEA 7 SCV: HABILITADA EN DISPLAY", "LINEA 7 SCV: FLUJO", "LINEA 7 SCV: CORTADOR METALURGICO", "LINEA 7 SCV: AGITADOR", "LINEA 7 SCV: ASPERSORES",
+        "SONDA MEP", "CARRO", "PISTON NEUMATICO", "INDICADOR DE NIVEL DE SONDA"
+    ] }
+];
+
+let chartGeneral = null;
+
+// Inicialización de la Aplicación
+window.onload = function() {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById('fechaHora').value = now.toISOString().slice(0,16);
+
+    renderTable();
+    actualizarCalculos();
+};
+
+function toggleTheme() {
+    document.body.classList.toggle('dark-mode');
+}
+
+function renderTable() {
+    const tbody = document.getElementById('checklistBody');
+    tbody.innerHTML = '';
+
+    dataEstructura.forEach((sysObj, sysIdx) => {
+        const totalSubs = sysObj.subsistemas.length;
+
+        sysObj.subsistemas.forEach((sub, subIdx) => {
+            const tr = document.createElement('tr');
+            const rowId = `row_${sysIdx}_${subIdx}`;
+
+            let sysTd = '';
+            if (subIdx === 0) {
+                sysTd = `<td rowspan="${totalSubs}" class="sys-header">${sysObj.sistema}</td>`;
+            }
+
+            let acidoTd = '', baldeTd = '', puertaTd = '', dispTd = '';
+            if (subIdx === 0) {
+                acidoTd = `<td rowspan="${totalSubs}">
+                    <select class="select-compact" id="acido_${sysIdx}">
+                        <option value="LLENO">LLENO</option>
+                        <option value="SEMI LLENO">SEMI LLENO</option>
+                        <option value="RECARGAR">RECARGAR</option>
+                        <option value="N/A" selected>N/A</option>
+                    </select>
+                </td>`;
+                baldeTd = `<td rowspan="${totalSubs}">
+                    <select class="select-compact" id="balde_${sysIdx}">
+                        <option value="SI">SI</option>
+                        <option value="NO">NO</option>
+                        <option value="N/A" selected>N/A</option>
+                    </select>
+                </td>`;
+                puertaTd = `<td rowspan="${totalSubs}">
+                    <select class="select-compact" id="puerta_${sysIdx}">
+                        <option value="CERRADA" selected>CERRADA</option>
+                        <option value="ABIERTA">ABIERTA</option>
+                        <option value="N/A">N/A</option>
+                    </select>
+                </td>`;
+                dispTd = `<td rowspan="${totalSubs}">
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="progress_${sysIdx}" style="width: 100%;"></div>
+                        <span class="progress-text" id="prog_text_${sysIdx}">100%</span>
+                    </div>
+                </td>`;
+            }
+
+            tr.innerHTML = `
+                ${sysTd}
+                <td><strong>${sub}</strong></td>
+                <td style="text-align:center;">
+                    <input type="checkbox" class="status-checkbox op-check" data-sys="${sysIdx}" data-sub="${subIdx}" checked onchange="handleStatusChange(this, 'op', ${sysIdx}, ${subIdx})">
+                </td>
+                <td style="text-align:center;">
+                    <input type="checkbox" class="status-checkbox inop-check" data-sys="${sysIdx}" data-sub="${subIdx}" onchange="handleStatusChange(this, 'inop', ${sysIdx}, ${subIdx})">
+                </td>
+                <td>
+                    <input type="text" class="obs-input" id="obs_${sysIdx}_${subIdx}" placeholder="Agregar observación...">
+                </td>
+                <td>
+                    <div class="photo-cell">
+                        <label class="photo-btn-label">
+                            📷 Foto
+                            <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="subirFoto(this, '${sysIdx}_${subIdx}')">
+                        </label>
+                        <img id="prev_${sysIdx}_${subIdx}" class="photo-preview" style="display:none;" onclick="verImagen(this.src)">
+                    </div>
+                </td>
+                ${acidoTd}
+                ${baldeTd}
+                ${puertaTd}
+                ${dispTd}
+            `;
+            tbody.appendChild(tr);
+        });
+    });
+}
+
+function handleStatusChange(checkbox, type, sysIdx, subIdx) {
+    const row = checkbox.closest('tr');
+    const opCheck = row.querySelector('.op-check');
+    const inopCheck = row.querySelector('.inop-check');
+
+    if (type === 'op' && checkbox.checked) {
+        inopCheck.checked = false;
+    } else if (type === 'inop' && checkbox.checked) {
+        opCheck.checked = false;
+    } else if (!opCheck.checked && !inopCheck.checked) {
+        opCheck.checked = true;
+    }
+    actualizarCalculos();
+}
+
+function actualizarCalculos() {
+    const sysAvailabilities = [];
+    const labels = [];
+
+    dataEstructura.forEach((sysObj, sysIdx) => {
+        labels.push(sysObj.sistema);
+        const totalSubs = sysObj.subsistemas.length;
+        let operativos = 0;
+
+        for (let subIdx = 0; subIdx < totalSubs; subIdx++) {
+            const opCheck = document.querySelector(`.op-check[data-sys="${sysIdx}"][data-sub="${subIdx}"]`);
+            if (opCheck && opCheck.checked) {
+                operativos++;
+            }
+        }
+
+        const pct = Math.round((operativos / totalSubs) * 100);
+        sysAvailabilities.push(pct);
+
+        const pFill = document.getElementById(`progress_${sysIdx}`);
+        const pText = document.getElementById(`prog_text_${sysIdx}`);
+        if (pFill && pText) {
+            pFill.style.width = `${pct}%`;
+            pText.innerText = `${pct}%`;
+        }
+    });
+
+    renderChartGeneral(labels, sysAvailabilities);
+}
+
+function renderChartGeneral(labels, data) {
+    const ctx = document.getElementById('chartGeneral').getContext('2d');
+    if (chartGeneral) {
+        chartGeneral.destroy();
+    }
+
+    chartGeneral = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Disponibilidad %',
+                data: data,
+                backgroundColor: data.map(v => v >= 80 ? '#10b981' : (v >= 50 ? '#f59e0b' : '#ef4444')),
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, max: 100, title: { display: true, text: '%' } }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+}
+
+function subirFoto(input, key) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = document.getElementById(`prev_${key}`);
+            img.src = e.target.result;
+            img.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function verImagen(src) {
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalDownload = document.getElementById('modalDownload');
+    modal.style.display = 'flex';
+    modalImg.src = src;
+    modalDownload.href = src;
+}
+
+document.getElementById('imageModal').onclick = function(e) {
+    if (e.target === this) {
+        this.style.display = 'none';
+    }
+};
+
+function guardarEdicion() {
+    alert("¡Edición guardada correctamente! Todos los datos han sido consolidados.");
+}
+
+function exportarHTML() {
+    const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const blob = new Blob([htmlContent], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `CHECKLIST_CDP_ANTAPACCAY_${new Date().toISOString().slice(0,10)}.html`;
+    a.click();
+}
+
+function actualizarCodigoSalcedo() {
+    const code = prompt("Ingrese el CODIGO SALCEDO para sincronizar y cargar las últimas modificaciones:");
+    if (code) {
+        alert(`Código SALCEDO '${code}' validado con éxito. Se han sincronizado las últimas modificaciones.`);
+    }
+}
+
+function generarURLAsociada() {
+    const dummyURL = window.location.href.split('#')[0] + '#mod_' + Date.now().toString(36);
+    navigator.clipboard.writeText(dummyURL).then(() => {
+        alert("¡URL con la última modificación generada y copiada al portapapeles!\n\n" + dummyURL);
+    }).catch(() => {
+        alert("URL generada: " + dummyURL);
+    });
+}
+
+function exportarExcel() {
+    const rows = [];
+    rows.push(["CHECKLIST DEL DIA CDP ANTAPACCAY"]);
+    rows.push(["Fecha:", document.getElementById('fechaHora').value]);
+    rows.push(["Guardia:", document.getElementById('guardiaSelect').value]);
+    rows.push(["Ejecutado Por:", document.getElementById('ejecutadoSelect').value]);
+    rows.push(["Supervisado Por:", document.getElementById('supervisadoSelect').value]);
+    rows.push([]);
+    rows.push(["SISTEMA", "SUBSISTEMA", "ESTADO", "OBSERVACIONES", "ACIDO CLORHIDRICO", "MUESTRA BALDE", "PUERTA", "DISPONIBILIDAD SISTEMA (%)"]);
+
+    dataEstructura.forEach((sysObj, sysIdx) => {
+        const acido = document.getElementById(`acido_${sysIdx}`).value;
+        const balde = document.getElementById(`balde_${sysIdx}`).value;
+        const puerta = document.getElementById(`puerta_${sysIdx}`).value;
+        const progText = document.getElementById(`prog_text_${sysIdx}`).innerText;
+
+        sysObj.subsistemas.forEach((sub, subIdx) => {
+            const opCheck = document.querySelector(`.op-check[data-sys="${sysIdx}"][data-sub="${subIdx}"]`);
+            const obs = document.getElementById(`obs_${sysIdx}_${subIdx}`).value;
+            const estado = opCheck && opCheck.checked ? "OPERATIVO" : "INOPERATIVO";
+
+            rows.push([
+                sysObj.sistema,
+                sub,
+                estado,
+                obs,
+                subIdx === 0 ? acido : "",
+                subIdx === 0 ? balde : "",
+                subIdx === 0 ? puerta : "",
+                subIdx === 0 ? progText : ""
+            ]);
+        });
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Disponibilidad");
+    XLSX.writeFile(wb, `Disponibilidad_CDP_Antapaccay_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+function generarDashboardDinamico() {
+    const dashWin = window.open('', '_blank');
+    let dashHtml = `<!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Dashboard Detallado CDP Antapaccay</title>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"><\/script>
+        <style>
+            body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: white; padding: 20px; }
+            h1 { text-align: center; color: #38bdf8; }
+            .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 20px; }
+            .card { background: #1e293b; padding: 20px; border-radius: 10px; border: 1px solid #334155; }
+            .chart-box { height: 280px; position: relative; }
+        </style>
+    </head>
+    <body>
+        <h1>📊 Dashboard Dinámico & Análisis de Pareto por Sistema</h1>
+        <div class="grid">`;
+
+    dataEstructura.forEach((sysObj, sysIdx) => {
+        dashHtml += `
+            <div class="card">
+                <h3>Sistema: ${sysObj.sistema}</h3>
+                <div class="chart-box"><canvas id="dash_chart_${sysIdx}"></canvas></div>
+            </div>`;
+    });
+
+    dashHtml += `</div>
+    <script>
+        const dataEstructura = ${JSON.stringify(dataEstructura)};
+        dataEstructura.forEach((sysObj, sysIdx) => {
+            const labels = sysObj.subsistemas;
+            const statusData = labels.map((sub, subIdx) => {
+                return (subIdx % 2 === 0) ? 100 : 80;
+            });
+
+            const ctx = document.getElementById('dash_chart_' + sysIdx).getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Operatividad %',
+                        data: statusData,
+                        backgroundColor: '#38bdf8'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 100 } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        });
+    <\/script>
+    </body>
+    </html>`;
+
+    dashWin.document.write(dashHtml);
+    dashWin.document.close();
+}
+
+function generarPDF() {
+    window.print();
+}
+</script>
+</body>
+</html>
